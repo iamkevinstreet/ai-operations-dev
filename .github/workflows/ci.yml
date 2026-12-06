@@ -48,7 +48,7 @@ jobs:
       GITLEAKS_SHA256: 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
       RUNTIME__DLTHUB_TELEMETRY: "false"
     steps:
-      - uses: iamkevinstreet/utils/hours@e952d0f4140e05a131fabb2583c5ce272373012f  # v0.8.3
+      - uses: iamkevinstreet/utils/hours@2377aec758c7995a8affabbd64575d6265d4dba8  # v0.8.5
         with:
           minutes: 20
 
@@ -91,7 +91,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: iamkevinstreet/utils/hours@e952d0f4140e05a131fabb2583c5ce272373012f  # v0.8.3
+      - uses: iamkevinstreet/utils/hours@2377aec758c7995a8affabbd64575d6265d4dba8  # v0.8.5
         with:
           minutes: 20
 
@@ -120,7 +120,7 @@ jobs:
     env:
       RUNTIME__DLTHUB_TELEMETRY: "false"
     steps:
-      - uses: iamkevinstreet/utils/hours@e952d0f4140e05a131fabb2583c5ce272373012f  # v0.8.3
+      - uses: iamkevinstreet/utils/hours@2377aec758c7995a8affabbd64575d6265d4dba8  # v0.8.5
         with:
           minutes: 20
 
@@ -163,7 +163,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: iamkevinstreet/utils/hours@e952d0f4140e05a131fabb2583c5ce272373012f  # v0.8.3
+      - uses: iamkevinstreet/utils/hours@2377aec758c7995a8affabbd64575d6265d4dba8  # v0.8.5
         with:
           minutes: 5
 
@@ -183,7 +183,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: iamkevinstreet/utils/hours@e952d0f4140e05a131fabb2583c5ce272373012f  # v0.8.3
+      - uses: iamkevinstreet/utils/hours@2377aec758c7995a8affabbd64575d6265d4dba8  # v0.8.5
         with:
           minutes: 15
 
@@ -205,6 +205,6 @@ jobs:
           uv sync --project . --locked --all-groups
 
       - name: Licences of every dependency
-        uses: iamkevinstreet/utils/licences@e952d0f4140e05a131fabb2583c5ce272373012f  # v0.8.3
+        uses: iamkevinstreet/utils/licences@2377aec758c7995a8affabbd64575d6265d4dba8  # v0.8.5
         with:
           python: uv run --project . --no-sync python
