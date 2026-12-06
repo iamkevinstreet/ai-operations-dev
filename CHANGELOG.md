@@ -4,8 +4,25 @@ Every release, newest first. Versions follow [Semantic Versioning](https://semve
 
 ## Unreleased
 
+### Added
+
+- **Permitted hours.** Every workflow job starts with the toolkit's hours check (utils v0.8.3) and
+  has a timeout, so nothing starts when it could still be running on a weekday between 7:00 AM and
+  5:00 PM in Chicago. Dependabot's weekly updates open on Saturday at 6:00 AM, Chicago time.
+  CodeQL's scan and the sign-off check are left out, as a security control and a check that builds
+  nothing.
+- **Dependency licences.** A new CI job, `licences`, installs every dependency group and lists the
+  licence each dependency declares, direct and transitive, failing on one outside the allowed list
+  that no person has reviewed. `config/licences.toml` records what was reviewed and what waits, when
+  anything is. 2 packages wait for review there.
+- **Sign-offs.** A pull request from another person needs each commit signed off under the Developer
+  Certificate of Origin, version 1.1, now in `DCO`. The `dco` workflow checks it, and the README
+  says what a sign-off is and what it is not.
+
 ### Changed
 
+- **filelock, 4.2.9 to 4.3.2,** past 17 advisories published against it since the last run of the
+  audit, all mended by 4.3.0. Nothing else in the lockfile moves, and the audit passes again.
 - **Two locked packages, past new advisories:** semver 3.1.0 to 3.1.3 (CVE-2026-140095) and
   Airflow's SMTP provider 3.2.0 to 3.2.2 (PYSEC-2026-4396). Nothing else in the lockfile moves,
   and the audit passes again.

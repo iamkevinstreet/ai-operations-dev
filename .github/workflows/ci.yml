@@ -5,13 +5,17 @@
 ########################################################################
 # Author:            Kevin Street
 # Created on:        2026-11-08
-# Last modified on:  2026-12-02
+# Last modified on:  2026-12-06
 #
 # Runs on every push and pull request: the secrets scan, lint, types,
 # the code standard, the offline tests and the audit; the DAG tests;
 # the real load and the dbt build on DuckDB; and the Compose file's
 # validation. The Terraform for where this runs is checked in
 # data-platform-aws-databricks.
+#
+# Every job checks the permitted hours first, and does not start when it
+# could still be running on a weekday between 7:00 AM and 5:00 PM in
+# Chicago.
 
 name: ci
 
@@ -44,6 +48,10 @@ jobs:
       GITLEAKS_SHA256: 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
       RUNTIME__DLTHUB_TELEMETRY: "false"
     steps:
+      - uses: iamkevinstreet/utils/hours@e952d0f4140e05a131fabb2583c5ce272373012f  # v0.8.3
+        with:
+          minutes: 20
+
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           ref: ${{ inputs.ref }}
@@ -83,6 +91,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
+      - uses: iamkevinstreet/utils/hours@e952d0f4140e05a131fabb2583c5ce272373012f  # v0.8.3
+        with:
+          minutes: 20
+
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           ref: ${{ inputs.ref }}
@@ -108,6 +120,10 @@ jobs:
     env:
       RUNTIME__DLTHUB_TELEMETRY: "false"
     steps:
+      - uses: iamkevinstreet/utils/hours@e952d0f4140e05a131fabb2583c5ce272373012f  # v0.8.3
+        with:
+          minutes: 20
+
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           ref: ${{ inputs.ref }}
@@ -147,6 +163,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
+      - uses: iamkevinstreet/utils/hours@e952d0f4140e05a131fabb2583c5ce272373012f  # v0.8.3
+        with:
+          minutes: 5
+
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           ref: ${{ inputs.ref }}
@@ -156,3 +176,35 @@ jobs:
         run: docker compose config --quiet
         env:
           POSTGRES_PASSWORD: ci-only
+
+  # The declared licence of every dependency, direct and transitive, with every dependency
+  # group installed. It fails on a licence outside the allowed list that no person has reviewed.
+  licences:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: iamkevinstreet/utils/hours@e952d0f4140e05a131fabb2583c5ce272373012f  # v0.8.3
+        with:
+          minutes: 15
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          ref: ${{ inputs.ref }}
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d  # v10.4.0
+        with:
+          version: "0.13.6"
+
+      - name: Install every locked dependency, in every group
+        run: |
+          uv sync --project . --locked --all-groups
+
+      - name: Licences of every dependency
+        uses: iamkevinstreet/utils/licences@e952d0f4140e05a131fabb2583c5ce272373012f  # v0.8.3
+        with:
+          python: uv run --project . --no-sync python

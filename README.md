@@ -197,6 +197,21 @@ shares. Secrets
 go in `config/.env`; [`config/.env.example`](config/.env.example) names each. A load to DuckDB needs
 none. See [`config/README.md`](config/README.md).
 
+## Permitted hours
+
+Development, builds, tests, licence scans, deployments and data refreshes run only outside weekdays
+7:00 AM to 5:00 PM in Chicago (America/Chicago, daylight saving included). Every job in this
+repository's workflows starts with the permitted-hours check from
+[utils](https://github.com/iamkevinstreet/utils#permitted-hours), which refuses a job that could
+still be running when those hours begin, with 15 minutes kept in reserve. The daily run is set for
+06:23 UTC, which is 12:23 or 1:23 AM in Chicago, and each of its jobs has a timeout, so a late start
+cannot carry it into those hours. Dependabot opens its weekly updates on Saturday at 6:00 AM, and
+the workflow that lands them runs at 09:17 UTC on weekdays, 3:17 or 4:17 AM in Chicago.
+
+What this does not control: GitHub may start a scheduled workflow late, which the check allows for;
+Dependabot opens a security update when an advisory appears, at any hour; CodeQL's scan is a
+security control and is left out; and nothing on GitHub stops a push.
+
 ## Testing
 
 `make test` runs 27 tests with no network:
@@ -227,6 +242,37 @@ Where it runs, the lake bucket, the role and the Unity Catalog setup, is
 [data-platform-aws-databricks](https://github.com/iamkevinstreet/data-platform-aws-databricks); on
 Snowflake, the database, warehouses, roles and service users are
 [data-platform-aws-snowflake](https://github.com/iamkevinstreet/data-platform-aws-snowflake).
+
+## Dependency licences
+
+The `licences` job in CI installs every dependency group and lists the licence each dependency
+declares, direct and transitive, from the installed packages. It fails on a licence outside the
+allowed list that no person has reviewed. [`config/licences.toml`](config/licences.toml) records the
+packages a person has decided to keep, and the ones found and not yet decided, which pass with a
+warning.
+
+On Dec 6, 2026 it listed 224 Python packages. 2 wait for review, each with what was found:
+`text-unidecode`, `databricks-zerobus-ingest-sdk`.
+
+It reads what packages declare, not licence texts; it does not list system libraries, GitHub Actions
+or what a hosted runner brings; and a pass means nothing new needs a look, not that anything is
+owned or cleared.
+
+## Contributing
+
+Changes come in as pull requests. Every commit in one must be signed off under the [Developer
+Certificate of Origin](DCO), version 1.1: its message ends with a line `Signed-off-by: Your Name
+<you@example.com>` that names the commit's author, which `git commit --signoff` adds. The `dco`
+workflow checks each pull request from another person.
+
+A sign-off is your own statement that you wrote the contribution, or otherwise have the right to
+submit it, under this repository's licence, Apache-2.0. It does not transfer ownership: you keep the
+copyright in what you wrote. Neither the line nor the check proves the statement true or the title
+to the work clean. Commits made before this policy carry no sign-off, and none is added after the
+fact.
+
+A pull request's checks do not start on a weekday between 7:00 AM and 5:00 PM in Chicago; they run
+when it is pushed to, or run again, outside those hours.
 
 ## Changelog and license
 
