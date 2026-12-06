@@ -6,7 +6,7 @@
 """
 Author:            Kevin Street
 Created on:        2026-11-08
-Last modified on:  2026-11-09
+Last modified on:  2026-12-06
 
 The dlt source for AI operations: every run each app committed, its
 cases, scores and calls, its trace when it has one, and the price list
@@ -28,7 +28,7 @@ from __future__ import annotations
 
 from collections import defaultdict
 from collections.abc import Iterator, Sequence
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 from functools import cached_property
 from typing import Final
 
@@ -44,7 +44,7 @@ from pydantic import BaseModel
 from pipelines.config import SETTINGS, AppSettings
 from pipelines.github import GitHubReader, Reader
 from pipelines.prices import parse_prices
-from pipelines.results import is_trace, kind_of, parse_run
+from pipelines.results import is_trace, kind_of, parse_run, run_at_of, run_id_of
 from pipelines.rows import (
     AgentCallRow,
     CaseRow,
@@ -122,6 +122,7 @@ class Results:
         apps: Sequence[str] | None = None,
         *,
         loaded_at: datetime | None = None,
+        before: date = date.max,
     ) -> None:
         """Keeps what to read; nothing is read until a table is asked.
 
@@ -130,6 +131,8 @@ class Results:
                 Required.
             apps: The apps to load. Required.
             loaded_at: When this load started. Required.
+            before: The day the load stops at: a run stamped on it or
+                later is left out. Every run is read by default.
         """
         # log.debug("Takes the reader, which the caller must give")
         self.reader = required(reader=reader)
@@ -137,6 +140,8 @@ class Results:
         self.apps = required(apps=apps)
         # log.debug("Takes the load's time, which the caller must give")
         self.loaded_at = required(loaded_at=loaded_at)
+        # log.debug("Keeps the day the load stops at")
+        self.before = before
 
     # log.debug("Defines every table's rows, read on first use")
     @cached_property
@@ -156,6 +161,10 @@ class Results:
             for file in self.reader.files(app, RESULTS):
                 # log.debug("Skips the index, the figures and anything not a run or trace")
                 if kind_of(file.path) is None:
+                    # log.debug("Moves to the next file")
+                    continue
+                # log.debug("Leaves out a run stamped on or after the day the load stops at")
+                if run_at_of(run_id_of(file.path)).date() >= self.before:
                     # log.debug("Moves to the next file")
                     continue
                 # log.debug("Reads it once")
@@ -203,6 +212,7 @@ def ai_ops(
     prices: Sequence[str] | None = None,
     *,
     loaded_at: datetime | None = None,
+    before: date = date.max,
 ) -> list[DltResource]:
     """Returns one resource per raw table, each merging on its key.
 
@@ -212,6 +222,8 @@ def ai_ops(
         apps: The apps whose results to load. Required.
         prices: The utils commits whose price lists to load. Required.
         loaded_at: When this load started. Required.
+        before: The day the load stops at: a run stamped on it or
+            later is left out. Every run is read by default.
 
     Returns:
         The resources: the run tables and the prices.
@@ -225,7 +237,7 @@ def ai_ops(
     # log.debug("Takes the load's time, which the caller must give")
     loaded_at = required(loaded_at=loaded_at)
     # log.debug("Reads every app's files once, for all the tables")
-    results = Results(reader, apps, loaded_at=loaded_at)
+    results = Results(reader, apps, loaded_at=loaded_at, before=before)
     # log.debug("Builds a resource per run table")
     resources = [
         dlt.resource(
@@ -267,6 +279,7 @@ def load_ai_ops(settings: AppSettings | None = None) -> None:
         list(settings.ai_ops_apps),
         settings.ai_ops_prices_commits,
         loaded_at=datetime.now(UTC),
+        before=settings.ai_ops_runs_before,
     )
     # log.debug("Loads it")
     load(settings, name=PIPELINE, dataset=settings.ai_ops_dataset, source=source)

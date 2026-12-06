@@ -6,7 +6,7 @@
 """
 Author:            Kevin Street
 Created on:        2026-11-08
-Last modified on:  2026-11-09
+Last modified on:  2026-12-06
 
 Loads every setting the loaders, the build and the DAGs read, typed and
 validated. Values come from config/config.toml and secrets from
@@ -33,6 +33,7 @@ settings still take them, so tests can pass their own.
 from __future__ import annotations
 
 import re
+from datetime import date
 from functools import lru_cache
 from typing import Final, Self
 
@@ -58,13 +59,15 @@ COMMIT: Final = re.compile(r"[0-9a-f]{40}")
 # log.debug("Sets the pattern of a repository's name")
 REPOSITORY: Final = re.compile(r"[a-z0-9][a-z0-9-]*")
 # log.debug("Sets the utils commit the price list is read at")
-UTILS: Final = "97157184471beb28ed129eb52086c36f76ef3e55"
-# log.debug("Pins each app's results to its main after the Nov 8 merges")
+UTILS: Final = "2377aec758c7995a8affabbd64575d6265d4dba8"
+# log.debug("Pins each app's results to its main of Dec 6")
 APPS: Final = {
-    "grounded-qa": "5226cbf61bcdf74eb6794e5266d38fc8c1c453de",
-    "intake-conflicts-agent": "97d4c52ab7495d2f47491ee7c65cc93cb7ca95b9",
-    "eeoc-charge-intake": "bae5b7c9f588a334fad3280e171a8052b2220c03",
+    "grounded-qa": "d3b9165c2e58ff7eccd296152c6a490f872f0c77",
+    "intake-conflicts-agent": "9f9484ce7eda9d7fab6f7f3d67ba0e2127d106dd",
+    "eeoc-charge-intake": "c6ff3050b232e7e7803bfa8da8355c7749869676",
 }
+# log.debug("Sets the day the load stops at: a run stamped on it or later waits")
+RUNS_BEFORE: Final = date(2026, 11, 8)
 
 
 ########################################################################
@@ -99,6 +102,8 @@ class AppSettings(PipelineSettings):
     ai_ops_prices_commits: list[str] = Field(default_factory=lambda: [UTILS])
     # log.debug("Holds each app's pin: its repository's name and commit")
     ai_ops_apps: dict[str, str] = Field(default_factory=lambda: dict(APPS))
+    # log.debug("Holds the day the load stops at: a run stamped on it or later waits")
+    ai_ops_runs_before: date = RUNS_BEFORE
 
     # log.debug("Defines the checks of the pins")
     @model_validator(mode="after")

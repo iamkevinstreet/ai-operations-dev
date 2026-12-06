@@ -5,7 +5,7 @@
 ########################################################################
 # Author:            Kevin Street
 # Created on:        2026-11-08
-# Last modified on:  2026-11-10
+# Last modified on:  2026-12-06
 #
 # Every setting the loaders, the build and the DAGs read, at its
 # default. No secrets: those go in config/.env.
@@ -39,15 +39,20 @@ prices_repo = "utils"                     # the workbench, whose price list cost
 prices_path = "llm/kds/llm/pricing.json"
 # Every version of the price list, by the utils commit that holds it, so a
 # fresh warehouse rebuilds the price history; add a commit when prices change.
-prices_commits = ["97157184471beb28ed129eb52086c36f76ef3e55"]
+prices_commits = ["2377aec758c7995a8affabbd64575d6265d4dba8"]
+# The day the load stops at: a run stamped on it or later waits. The apps have
+# published four runs since, Grounded's two judged ones among them, which the
+# marts do not cost yet; moving this day is what lets a newer run in.
+runs_before = 2026-11-08
 
 # Each app's results at one reviewed commit: a load is repeatable, and a new
-# run reaches the warehouse only when its pin moves. These are each app's
-# main after the Nov 8 merges; move a pin when a new run is published.
+# run reaches the warehouse only when its pin and the day above let it. These
+# are each app's main of Dec 6, 2026, which hold the runs loaded before and
+# four later ones.
 [ai_ops.apps]
-grounded-qa = "5226cbf61bcdf74eb6794e5266d38fc8c1c453de"
-intake-conflicts-agent = "97d4c52ab7495d2f47491ee7c65cc93cb7ca95b9"
-eeoc-charge-intake = "bae5b7c9f588a334fad3280e171a8052b2220c03"
+grounded-qa = "d3b9165c2e58ff7eccd296152c6a490f872f0c77"
+intake-conflicts-agent = "9f9484ce7eda9d7fab6f7f3d67ba0e2127d106dd"
+eeoc-charge-intake = "c6ff3050b232e7e7803bfa8da8355c7749869676"
 
 [databricks]
 catalog = "kds"                           # the Unity Catalog catalog every schema lives in

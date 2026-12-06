@@ -37,13 +37,13 @@ it is the cross-project one, and it measures the AI rather than holding any.
 
 | | |
 | --- | --- |
-| Works today | The AI operations load and mart, end to end on DuckDB: dlt reads every app's committed run files and traces at pinned commits, and dbt builds 15 views, 15 tables, 4 unit tests and 92 data tests over them. The two DAGs run through Airflow 3.4 itself with `airflow dags test`. 27 offline tests, strict types and the code standard |
+| Works today | The AI operations load and mart, end to end on DuckDB: dlt reads every app's committed run files and traces at pinned commits, and dbt builds 15 views, 15 tables, 4 unit tests and 92 data tests over them. The two DAGs run through Airflow 3.4 itself with `airflow dags test`. 28 offline tests, strict types and the code standard |
 | Works on Databricks | The same load and build on the Databricks Free Edition's serverless 2X-Small SQL warehouse, from the daily workflow: all 128 models, seeds and tests pass, the reconciliation and the price check among them. On Nov 8 the load took 40 s with the warehouse warm (1 min 44 s from cold) and the build 68 s |
 | Works on Snowflake | The same load and build on Snowflake's X-Small warehouses, from the daily workflow, each job signed in as a service user of its own with GitHub's OIDC token: all 128 models, seeds and tests pass, the reconciliation and the price check among them. On Nov 10 the load took 34 s and the build 32 s |
 | Measured | On the apps' Nov 7 commits: 194 of 194 figures the apps published rebuilt from case rows, within rounding, and 319 of 319 model calls costed exactly at the workbench's list prices (below), on DuckDB and on Databricks alike |
 | Works on AWS | The daily run on main copies the warehouse and its docs to the lake bucket, by date, through an IAM role it assumes with GitHub's OIDC token; first on Nov 9 |
 | Written, not yet run | The Compose file's Airflow image, which needs Docker |
-| Next | A semantic layer that defines the marts' measures once (the share judged right, the judge's agreement, cost per run); telling the LLM judge's calls apart from the answers' before cost per answer counts Grounded's judged runs; the pins moved to the apps' current mains |
+| Next | A semantic layer that defines the marts' measures once (the share judged right, the judge's agreement, cost per run); telling the LLM judge's calls apart from the answers' before cost per answer counts Grounded's judged runs; then the day the load stops at moved on, which lets in the four runs the apps have published since |
 
 ## Quick start
 
@@ -54,7 +54,7 @@ make install   # the locked environment
 make load      # every app's results at its pin, from GitHub, into data/generated/warehouse.duckdb
 make build     # every seed, model, contract and test
 make docs      # the dbt docs site with its lineage graph, in dbt/target/static_index.html
-make test      # 27 tests, offline, on fixtures
+make test      # 28 tests, offline, on fixtures
 ```
 
 To run the DAGs through Airflow, `make install-airflow` then `make dags-test`. To run Airflow's web
@@ -139,8 +139,8 @@ the retrieval mode is a question of quality, not time.
 
 Every model here is `claude-sonnet-5-5`. "Judged right" is each app's own measure, averaged over
 its cases: `field_accuracy` (EEOC), `correct` (Grounded), and the verdict shown to the approver
-matching the expected one (intake). The pins have since moved to each app's main after the Nov 8
-merges, which hold the same runs.
+matching the expected one (intake). The pins have since moved to each app's main of Dec 6, 2026,
+and the load stops at Nov 8 (`[ai_ops] runs_before`), so it reads the same runs.
 
 ## The marts
 
@@ -177,7 +177,8 @@ merges, which hold the same runs.
   MWAA) changes the deployment, not the code. The daily workflow runs the DAGs with
   `airflow dags test`, so there is no Airflow server to pay for.
 - **Pins, not branches.** Results are read at full commit SHAs, so a load is repeatable and its
-  rows can be traced to a commit and a git blob.
+  rows can be traced to a commit and a git blob. The load also stops at a day, so a run an app
+  publishes later waits until the marts can cost it and that day is moved on.
 - **Keys, not passwords.** GitHub Actions reaches AWS through an IAM role that trusts this
   repository's main branch, by name and id, through GitHub's OIDC token, for an hour at most, and can
   list, read and add objects in one bucket, never delete them. The role and the bucket are
@@ -217,7 +218,7 @@ way can leave some tables a day newer than others until the next run finishes; n
 reads those tables. When each run last finished is on the
 [daily workflow's page](https://github.com/iamkevinstreet/ai-operations/actions/workflows/daily.yml).
 What it loads is each app's committed results at the commits in `config/config.toml`, so the
-numbers change only when a pin moves.
+numbers change only when a pin or the day the load stops at moves.
 
 What this does not control: GitHub may start a scheduled workflow late, which the check allows for;
 Dependabot opens a security update when an advisory appears, at any hour; CodeQL's scan is a
@@ -225,7 +226,7 @@ security control and is left out; and nothing on GitHub stops a push.
 
 ## Testing
 
-`make test` runs 27 tests with no network:
+`make test` runs 28 tests with no network:
 
 - the parsing of each format, on the apps' real Nov 7 results cut to a few cases (`tests/fixtures/`),
   each summary recomputed by the app's own summary code so the cut set still reconciles;

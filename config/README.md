@@ -35,8 +35,9 @@ password or key is stored for it.
 | `[ai_ops] dataset` | `raw_ai_ops` | The schema the apps' results load into |
 | `[ai_ops] results` | `data/evals/results` | The folder every app commits its run files to |
 | `[ai_ops] prices_repo`, `prices_path` | `utils`, `llm/kds/llm/pricing.json` | Where the workbench's price list is |
-| `[ai_ops] prices_commits` | utils v0.6.1 | Every utils commit that holds a version of the price list |
-| `[ai_ops.apps]` | each app's main after the Nov 8 merges | Each app's repository and the full commit SHA its results are read at |
+| `[ai_ops] prices_commits` | utils v0.8.5 | Every utils commit that holds a version of the price list; the list has not changed since v0.6.1 |
+| `[ai_ops] runs_before` | `2026-11-08` | The day the load stops at: a run stamped on it or later waits until this day moves |
+| `[ai_ops.apps]` | each app's main of Dec 6, 2026 | Each app's repository and the full commit SHA its results are read at |
 | `[databricks] catalog` | `kds` | The Unity Catalog catalog every schema lives in |
 | `[snowflake] database` | `KDS` | The Snowflake database every schema lives in |
 | `[files] encoding` | `utf-8` | Every file read or written |

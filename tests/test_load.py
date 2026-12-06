@@ -6,7 +6,7 @@
 """
 Author:            Kevin Street
 Created on:        2026-11-08
-Last modified on:  2026-11-09
+Last modified on:  2026-12-06
 
 Tests the AI ops load end to end, offline: the fixtures load into a
 DuckDB file of the test's own, a second load of the same pins changes
@@ -26,7 +26,7 @@ from __future__ import annotations
 import os
 import subprocess
 import sys
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 from pathlib import Path
 from typing import Final
 
@@ -38,8 +38,9 @@ from kds.logs import get_logger
 from kds.pipelines import load
 
 # Local
-from pipelines.ai_ops import ai_ops
+from pipelines.ai_ops import Results, ai_ops
 from pipelines.config import AppSettings
+from pipelines.results import run_at_of
 from support import APPS, PIN, FolderReader, settings_in
 
 ########################################################################
@@ -64,6 +65,8 @@ COUNTS: Final = {
 }
 # log.debug("Sets the count of one raw table, by its name")
 COUNT: Final = "select count(*) from raw_ai_ops.{}"
+# log.debug("Sets a day to stop a load at, before the fixtures' runs of Nov 7")
+STOP: Final = date(2026, 11, 7)
 # log.debug("Lists words no raw column's name may hold")
 TEXT_WORDS: Final = ("messages", "instructions", "arguments", "answer", "prompt", "passage")
 
@@ -206,3 +209,23 @@ def test_dbt_builds_every_model_and_test_on_the_load(loaded: AppSettings) -> Non
         ).fetchone()  # type: ignore[misc]
     # log.debug("Checks every one agreed, and there were many")
     assert (rebuilt == agreeing, rebuilt > 50) == (True, True)
+
+
+# log.debug("Defines the test that a load stops at a day")
+def test_a_run_stamped_on_or_after_the_stop_day_is_left_out(loaded: AppSettings) -> None:
+    """Earlier runs are read; a run of that day or later waits.
+
+    Args:
+        loaded: The settings of the warehouse the fixtures loaded into.
+    """
+    # log.debug("Builds the reader over the fixtures")
+    reader = FolderReader(folder=loaded.ai_ops_results)
+    # log.debug("Reads every run, then the runs before the stop day")
+    every, early = (
+        Results(reader, APPS, loaded_at=datetime.now(UTC), before=day).tables["runs"]
+        for day in (date.max, STOP)
+    )
+    # log.debug("Checks some runs are read and some are left out")
+    assert 0 < len(early) < len(every)
+    # log.debug("Checks every run read is stamped before the stop day")
+    assert all(run_at_of(row.model_dump()["run_id"]).date() < STOP for row in early)

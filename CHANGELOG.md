@@ -4,6 +4,13 @@ Every release, newest first. Versions follow [Semantic Versioning](https://semve
 
 ## Unreleased
 
+- **The load stops at a day, and the pins move to Dec 6.** `[ai_ops] runs_before` leaves out a run
+  stamped on that day or later, and is set to Nov 8, 2026. Each app's pin moves to its main of
+  Dec 6, which holds the runs loaded before and four later ones (Grounded's two judged runs and
+  its retrieval run of Nov 9, and the EEOC project's run of Nov 8), so the warehouse reads the
+  same runs as it did and the four wait until the marts can cost a judged run. The price list is
+  read at utils v0.8.5, where it is the same file as at v0.6.1. Only the commit each row was read
+  at changes.
 - **The toolkit, v0.8.0 to v0.8.5.** Every `kds-*` package moves to utils v0.8.5, and the three
   checks the workflows take from it (hours, licences, sign-offs) move with them, so the project
   pins one commit of the toolkit. Nothing in this project's code changes for it, and no other
