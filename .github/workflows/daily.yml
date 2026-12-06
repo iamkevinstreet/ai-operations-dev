@@ -9,7 +9,9 @@
 #
 # Runs the DAGs every day through Airflow itself, with `airflow dags
 # test`, so there is no Airflow server to pay for: the loads, then the
-# build, on DuckDB. Once the AWS_REGION variable is set, a run on main
+# build with every test, on DuckDB. The Databricks and Snowflake jobs
+# wait for that job, so a night whose data fails a test replaces nothing
+# on either platform. Once the AWS_REGION variable is set, a run on main
 # copies the warehouse and its docs under ai-operations/ in the lake
 # bucket that data-platform-aws-databricks provisions, through GitHub's
 # OIDC token, since the role trusts main only; once DATABRICKS_CATALOG
@@ -119,6 +121,7 @@ jobs:
             "s3://${BUCKET}/ai-operations/docs/${day}/index.html"
 
   databricks:
+    needs: duckdb
     if: vars.DATABRICKS_CATALOG != ''
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -158,6 +161,7 @@ jobs:
         run: make build
 
   snowflake-load:
+    needs: duckdb
     if: vars.SNOWFLAKE_DATABASE != ''
     runs-on: ubuntu-latest
     timeout-minutes: 30

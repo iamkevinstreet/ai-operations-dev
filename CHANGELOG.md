@@ -4,6 +4,11 @@ Every release, newest first. Versions follow [Semantic Versioning](https://semve
 
 ## Unreleased
 
+- **The daily run publishes only what passed.** The Databricks and Snowflake jobs now wait for the
+  DuckDB job, which loads, builds and tests everything first, so a night whose data fails a test
+  replaces nothing on either platform. The README says how fresh the warehouse is, that nothing in
+  it is real time, and what a run that stops part way leaves. Its opening no longer names who the
+  project is for.
 ### Added
 
 - **Permitted hours.** Every workflow job starts with the toolkit's hours check (utils v0.8.3) and

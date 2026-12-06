@@ -10,7 +10,7 @@ Airflow 3 schedules the load and the build. The same models build in DuckDB on a
 and in Databricks or Snowflake in production, on
 [data-platform-aws-databricks](https://github.com/iamkevinstreet/data-platform-aws-databricks) or
 [data-platform-aws-snowflake](https://github.com/iamkevinstreet/data-platform-aws-snowflake), which
-provision where each runs. For businesses that run AI in production.
+provision where each runs.
 
 The apps are [Grounded Q&A](https://github.com/iamkevinstreet/grounded-qa), the
 [intake conflicts agent](https://github.com/iamkevinstreet/intake-conflicts-agent) and
@@ -207,6 +207,17 @@ still be running when those hours begin, with 15 minutes kept in reserve. The da
 06:23 UTC, which is 12:23 or 1:23 AM in Chicago, and each of its jobs has a timeout, so a late start
 cannot carry it into those hours. Dependabot opens its weekly updates on Saturday at 6:00 AM, and
 the workflow that lands them runs at 09:17 UTC on weekdays, 3:17 or 4:17 AM in Chicago.
+
+How fresh the data is: the warehouse is refreshed once a day, at night in Chicago, and nothing here
+is real time. A night's run loads, builds and tests everything on DuckDB first, and the Databricks
+and Snowflake jobs start only when that passes, so data that fails a test replaces nothing on
+either. The copy in the lake is written under the day's date after the tests pass, and earlier
+days stay as they were. On each platform dbt rebuilds one table at a time, so a run that stops part
+way can leave some tables a day newer than others until the next run finishes; no page or app
+reads those tables. When each run last finished is on the
+[daily workflow's page](https://github.com/iamkevinstreet/ai-operations/actions/workflows/daily.yml).
+What it loads is each app's committed results at the commits in `config/config.toml`, so the
+numbers change only when a pin moves.
 
 What this does not control: GitHub may start a scheduled workflow late, which the check allows for;
 Dependabot opens a security update when an advisory appears, at any hour; CodeQL's scan is a
